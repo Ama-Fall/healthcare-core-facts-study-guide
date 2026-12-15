@@ -59,6 +59,11 @@ button:disabled{cursor:not-allowed}
 .stat::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--chip)}
 .stat-label{color:var(--muted);font-weight:650;font-size:.76rem}
 .stat-xp{--chip:var(--sky)}.stat-coins{--chip:var(--amber)}.stat-streak{--chip:var(--coral)}.stat-days{--chip:var(--mint)}
+.sound-toggle{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+  color:var(--ink);font:inherit;font-size:.82rem;font-weight:800;white-space:nowrap;cursor:pointer}
+.sound-toggle:hover{border-color:var(--accent)}
+.sound-toggle[aria-pressed="false"]{color:var(--muted)}
 .level-track{height:5px;background:rgba(197,163,220,.18)}
 .level-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--mint) 55%,var(--amber));transition:width .55s ease}
 .tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:6px;

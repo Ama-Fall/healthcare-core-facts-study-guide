@@ -2263,6 +2263,76 @@
   function persist() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* private mode: play on */ }
   }
+
+  /* Sound effects (Dec 14, 2026): short synthesized Web Audio tones
+     only, no audio files and no assets. The on/off choice lives under
+     its own localStorage key, so the saved-progress format and every
+     stable identifier are untouched. The AudioContext is created or
+     resumed only in unlockSound, which runs from the click handler
+     (a user gesture), never on load; playSound never creates one and
+     is a silent no-op when sound is off or Web Audio is unavailable.
+     One sound per event: a final answer plays level-up, else a streak
+     milestone, else correct or wrong, never a stack of them.
+     Notes are [frequency, delay, length, waveform, gain]; gains stay
+     modest and every tone fades in and out, so nothing clicks. */
+  var SOUND_KEY = 'healthcare-study-guide-sound-v1';
+  var soundOn = true;
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (err) { /* private mode: default on */ }
+  var audioCtx = null;
+  var SOUNDS = {
+    correct: [[659.25, 0, 0.13], [880, 0.08, 0.2]],
+    wrong: [[220, 0, 0.17, 'sine', 0.08], [174.61, 0.1, 0.24, 'sine', 0.08]],
+    power: [[523.25, 0, 0.11], [659.25, 0.06, 0.11], [783.99, 0.12, 0.18]],
+    streak: [[587.33, 0, 0.12], [739.99, 0.07, 0.12], [880, 0.14, 0.12], [1174.66, 0.21, 0.24]],
+    levelup: [[523.25, 0, 0.13], [659.25, 0.09, 0.13], [783.99, 0.18, 0.13],
+              [1046.5, 0.27, 0.3], [1318.51, 0.27, 0.3, 'sine', 0.05]],
+    purchase: [[987.77, 0, 0.1, 'sine'], [1318.51, 0.07, 0.18, 'sine']],
+    finish: [[523.25, 0, 0.16], [659.25, 0.12, 0.16], [783.99, 0.24, 0.16],
+             [1046.5, 0.36, 0.38], [783.99, 0.36, 0.38, 'sine', 0.05],
+             [659.25, 0.36, 0.38, 'sine', 0.05]]
+  };
+  function unlockSound() {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) {
+        var AC = root.AudioContext || root.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended' && audioCtx.resume) {
+        var p = audioCtx.resume();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (err) { audioCtx = null; }
+  }
+  function playSound(name) {
+    if (!soundOn || !audioCtx || !SOUNDS[name]) return;
+    try {
+      var start = audioCtx.currentTime;
+      SOUNDS[name].forEach(function (note) {
+        var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        var at = start + note[1];
+        osc.type = note[3] || 'triangle';
+        osc.frequency.setValueAtTime(note[0], at);
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(note[4] || 0.09, at + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + note[2]);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(at); osc.stop(at + note[2] + 0.02);
+      });
+    } catch (err) { /* sound is a bonus, never a blocker */ }
+  }
+  function answerSound(correct, result) {
+    if (correct && result && result.levelUp) return 'levelup';
+    if (correct && (save.streak === 3 || save.streak === 5 ||
+                    (save.streak >= 10 && save.streak % 5 === 0))) return 'streak';
+    return correct ? 'correct' : 'wrong';
+  }
+  function soundToggleHTML() {
+    return '<button type="button" class="sound-toggle" data-action="sound-toggle" aria-pressed="' +
+      soundOn + '" aria-label="' + (soundOn ? 'Mute sound effects' : 'Turn sound effects on') +
+      '">' + (soundOn ? 'Sound on' : 'Sound off') + '</button>';
+  }
   function terms(text, suppressed) { return linkTerms(text, TERM_INDEX, MATCHER, suppressed); }
   function rich(text) { return richText(text, TERM_INDEX, MATCHER); }
   function esc(text) { return escapeHtml(text); }
@@ -2318,7 +2388,7 @@
       '<span class="stat stat-xp" title="Lifetime experience points"><span class="stat-label">Experience points</span>' + save.lifetimeXP + '</span>' +
       '<span class="stat stat-coins"><span class="stat-label">Coins</span>' + save.coins + '</span>' +
       '<span class="stat stat-streak"><span class="stat-label">Streak</span>' + save.streak + '</span>' +
-      '<span class="stat stat-days"><span class="stat-label">Days</span>' + effectiveDailyStreak(save) + '</span>';
+      '<span class="stat stat-days"><span class="stat-label">Days</span>' + effectiveDailyStreak(save) + '</span>' + soundToggleHTML();
     document.getElementById('level-fill').style.width = Math.round(li.fraction * 100) + '%';
     var cardsTab = document.getElementById('tab-cards');
     if (cardsTab) cardsTab.hidden = !DATA.flashcards.length;
@@ -2538,7 +2608,7 @@
       save.activeEffects.secondChance = false;
       quiz.crossed.push(display);
       quiz.message = 'Second Chance caught that attempt. It was not recorded. Answer the same question again.';
-      persist(); render(); return;
+      persist(); render(); playSound('power'); return;
     }
     quiz.answered = true; quiz.chosen = display; quiz.message = '';
     if (correct) quiz.score++;
@@ -2547,6 +2617,7 @@
     quiz.coinsEarned += quiz.result.coins;
     quiz.earned = quiz.earned.concat(quiz.result.earned);
     persist(); render();
+    playSound(answerSound(correct, quiz.result));
     if (correct) celebrate();
   }
   function nextQuestion() {
@@ -2564,7 +2635,7 @@
       lastRound = { mode: quiz.mode, label: quiz.label, categoryId: quiz.categoryId,
                     score: quiz.score, total: quiz.items.length, xp: quiz.xpEarned,
                     coins: quiz.coinsEarned, earned: quiz.earned };
-      persist();
+      persist(); playSound('finish');
     }
     screen = 'results'; render(); root.scrollTo(0, 0);
   }
@@ -2939,7 +3010,20 @@
       toast(rm.checked ? 'Motion reduced.' : 'Motion back on.');
     });
   }
-  function go(next) { screen = next; render(); root.scrollTo(0, 0); }
+  /* Tab switches never lose a place (Dec 14, 2026). The round, the
+     flashcards and the shop section already live in quiz / fc /
+     shopSlot and render() rebuilds them from that state, so navigation
+     must only pick the right screen and put the scroll back: Practice
+     ('home') returns to an unfinished round exactly as it was left
+     (question, choice order, answer, score, streak), and only Leave
+     round, finishing, or starting a new round ends it. */
+  var scrollByScreen = {};
+  function go(next) {
+    scrollByScreen[screen] = root.scrollY || 0;
+    if (next === 'home' && quiz && !quiz.finished) next = 'quiz';
+    screen = next; render();
+    root.scrollTo(0, scrollByScreen[screen] || 0);
+  }
 
   var lastTermFocus = null;
   function openTerm(key, trigger) {
@@ -2980,6 +3064,7 @@
   }
 
   document.addEventListener('click', function (e) {
+    unlockSound(); /* a click is the user gesture Web Audio needs */
     if (e.target.id === 'term-scrim') { closeTerm(); return; }
     var el = e.target.closest('[data-action]');
     if (!el) {
@@ -2999,7 +3084,13 @@
     }
     if (el.disabled) return;
     var action = el.dataset.action, id = el.dataset.id, result;
-    if (action === 'nav') go(el.dataset.screen);
+    if (action === 'sound-toggle') {
+      soundOn = !soundOn;
+      try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch (err) { /* private mode */ }
+      if (soundOn) unlockSound();
+      renderHeader(); /* header only: screen, scroll and any clock stay exactly as they were */
+    }
+    else if (action === 'nav') go(el.dataset.screen);
     else if (action === 'start') startQuiz(el.dataset.mode, el.dataset.category);
     else if (action === 'again' && lastRound) startQuiz(lastRound.mode, lastRound.categoryId);
     else if (action === 'quit') { quiz = null; go('home'); }
@@ -3051,24 +3142,24 @@
             : 'That power-up is not available right now.');
         else toast(POWER_UP_BY_ID[id].name + ' is ready.');
       }
-      persist(); render();
+      persist(); render(); if (result && result.ok) playSound('power');
     }
     else if (action === 'buy') {
       result = buyItem(save, id);
       toast(result.ok ? result.item.name + ' bought and worn.' : 'Not enough coins yet.');
-      persist(); render();
+      persist(); render(); if (result && result.ok) playSound('purchase');
     }
     else if (action === 'equip') { toggleEquip(save, id); persist(); render(); }
     else if (action === 'buy-power') {
       result = buyPowerUp(save, id);
       toast(result.ok ? result.item.name + ' added. You have ' + result.count + '.' : 'Not enough coins yet.');
-      persist(); render();
+      persist(); render(); if (result && result.ok) playSound('purchase');
     }
     else if (action === 'exchange') {
       result = exchangeXP(save, el.dataset.amount === 'all' ? 'all' : Number(el.dataset.amount));
       toast(result.ok ? 'Exchanged ' + result.xp + ' experience points for ' + result.coins + ' coins.'
                       : 'Not enough spendable experience points for that exchange.');
-      persist(); render();
+      persist(); render(); if (result && result.ok) playSound('purchase');
     }
     else if (action === 'copy-backup') {
       var box = document.getElementById('backup-out');

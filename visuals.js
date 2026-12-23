@@ -717,12 +717,12 @@
           deoxy2=L?'#323e66':'#3c2a4c', oxy2=L?'#7c2830':'#3c2a4c',
           wall=L?'url(#hcMuscle)':'url(#hcNeutral)',
           vIn=L?'#4d5f8f':'#5d4c6e', vOut=L?'#b8433c':'#5d4c6e',
+          pv=L?'#8e2f36':'#5d4c6e',
           leaf=L?'#ecd9bd':'#a892b4';
       function vessel(d,c,w){ return P(d,'rgba(30,12,20,.75)',w+3,'none')+P(d,c,w,'none')+
         P(d,'rgba(255,225,210,.35)',Math.max(2,w*.22),'none'); }
       s+=vessel('M202 30 L202 108',vIn,16)+
         vessel('M238 104 C238 66 214 58 196 44 M238 78 C258 60 282 58 298 46',vIn,11)+
-        vessel('M306 108 C306 78 322 64 340 52',vOut,10)+
         vessel('M286 104 C286 52 306 34 330 36 C356 38 362 62 360 104',vOut,15)+
         /* myocardium */
         P('M176 118 C176 94 212 86 260 93 C308 86 344 94 344 120 C344 192 324 246 274 282 '+
@@ -745,6 +745,14 @@
              'rgba(236,217,189,.65)',1.6,'none')+
            P('M282 258 C284 240 285 226 284 212 M304 252 C303 236 302 224 303 212',
              'rgba(236,217,189,.65)',1.6,'none'):'');
+      /* pulmonary veins (Round 9): four short stubs entering the back
+         of the left atrium, two from each side. Until now no pulmonary
+         vein was drawn at all, and the labelled leader for them landed
+         on the aortic arch vessel instead. */
+      s+=vessel('M274 104 C258 96 248 88 242 78',pv,8)+
+         vessel('M272 128 C258 126 248 122 240 116',pv,8)+
+         vessel('M328 104 C342 96 352 88 358 78',pv,8)+
+         vessel('M330 128 C344 126 352 122 360 116',pv,8);
       /* valve leaflets: tricuspid, mitral, pulmonary, aortic */
       s+=P('M196 164 C206 176 214 182 218 186 C224 180 232 172 242 164 C230 160 208 160 196 164 Z',
            'rgba(90,60,40,.6)',.9,leaf)+
@@ -756,7 +764,7 @@
            'rgba(90,60,40,.6)',.8,leaf);
       if(L){
         s+=arrow(202,48,202,84,C.peri,3.5)+arrow(230,84,212,58,C.peri,3.5)+
-          arrow(326,62,310,88,C.rose,3.5)+arrow(286,92,286,58,C.rose,3.5)+
+          arrow(348,86,324,106,C.rose,3.5)+arrow(286,92,286,58,C.rose,3.5)+
           arrow(192,140,192,198,C.peri,3)+arrow(330,140,330,198,C.rose,3)+
           T(218,126,'Right',{size:13.5,weight:900})+T(218,143,'atrium',{size:13.5,weight:900})+
           T(303,126,'Left',{size:13.5,weight:900})+T(303,143,'atrium',{size:13.5,weight:900})+
@@ -770,7 +778,7 @@
           ln(196,174,150,176,C.line,2)+T(146,180,'Tricuspid valve',{size:13.5,anchor:'end',weight:850})+
           ln(360,70,382,52,C.line,2)+T(386,48,'Aorta to body',{size:13.5,anchor:'start',fill:C.rose,weight:850})+
           T(386,66,'aortic valve',{size:13,anchor:'start',fill:C.muted,weight:650})+
-          ln(330,60,382,96,C.line,2)+T(386,96,'Pulmonary veins',{size:13.5,anchor:'start',fill:C.rose,weight:850})+
+          ln(354,86,382,96,C.line,2)+T(386,96,'Pulmonary veins',{size:13.5,anchor:'start',fill:C.rose,weight:850})+
           T(386,114,'from lungs',{size:13,anchor:'start',fill:C.muted,weight:650})+
           ln(324,174,382,176,C.line,2)+T(386,180,'Mitral valve',{size:13.5,anchor:'start',weight:850})+
           ln(338,232,382,238,C.line,2)+T(386,234,'Thickest wall',{size:13.5,anchor:'start',fill:C.rose,weight:850})+
@@ -839,7 +847,7 @@
   diagrams.organs = {
     title:'Major organs, one job each',
     alt:'Six cards: liver, pancreas, brain, bone marrow, thyroid and adrenal glands, each with its main jobs.',
-    blankAlt:'Unlabelled cards showing six major organs.',
+    blankAlt:'Unlabelled cards showing organs, glands and a bone.',
     caption:'The liver, kidneys and pancreas quietly run most of the chemistry; the brain complains first when oxygen or glucose runs short.',
     svg:function(L){
       var s=open();
@@ -1079,7 +1087,7 @@
   diagrams.infection = {
     title:'The chain of infection',
     alt:'Five linked circles: a germ, a way out, a way to travel, a way in and a susceptible host, with one link broken by hand hygiene.',
-    blankAlt:'Unlabelled chain of five plain circles above a sanitizer bottle.',
+    blankAlt:'Unlabelled chain of five circles with a germ, droplet, hand and figure shapes above a plain pump bottle.',
     caption:'Break any link and you prevent spread. Sanitizer suits most clinical moments; use soap and water when hands are visibly dirty and for C. difficile or norovirus.',
     svg:function(L){
       var s=open();
@@ -1279,28 +1287,36 @@
   /* ---------------- direction and position ---------------- */
   diagrams.positions = {
     title:'Direction and position terms',
-    alt:'A standing body with superior above, inferior below, medial toward the midline, lateral toward the side, and proximal nearer the trunk than distal, plus anterior, posterior, supine and prone.',
-    blankAlt:'Unlabelled standing body with a plain midline.',
+    alt:'A standing body with superior above, inferior below, medial toward the midline, lateral toward the side, and proximal nearer the trunk than distal on the same arm; a line of text along the foot names anterior, posterior, supine and prone.',
+    blankAlt:'Unlabelled standing body, arms at its sides.',
     caption:'The elbow is proximal to the wrist. Superficial is near the surface, deep farther inside; unilateral one side, bilateral both. Supine: on your spine.',
     svg:function(L){
       var s=open();
       s+=circ(260,150,122,C.card,'none',0)+circ(260,150,122,'none',C.line,1.5)+
-        ln(260,36,260,268,C.line,2,'6 7')+
         G(260,154,1.28,personI(L?'#4a6a8a':C.card3));
       if(L){
-        s+=arrow(260,58,260,30,C.mint,3.5)+pill(260,18,'Superior · above',C.mint,C.dark,13)+
+        /* Round 9: the dashed midline is labelled-only and drawn over
+           the silhouette. In the blank it handed terminology-26 its
+           answer ("toward the midline") before answering. */
+        s+=ln(260,36,260,268,C.line,2,'6 7')+
+          arrow(260,58,260,30,C.mint,3.5)+pill(260,18,'Superior · above',C.mint,C.dark,13)+
           arrow(306,150,272,150,C.rose,3.5)+
           T(372,146,'Medial',{size:14,anchor:'start',fill:C.rose,weight:900})+
           T(372,164,'toward midline',{size:13,anchor:'start',fill:C.muted,weight:650})+
           arrow(214,150,182,150,C.peach,3.5)+
           T(148,146,'Lateral',{size:14,anchor:'end',fill:C.peach,weight:900})+
           T(148,164,'toward the side',{size:13,anchor:'end',fill:C.muted,weight:650})+
-          circ(272,188,6,C.mint)+ln(280,190,366,206,C.line,2)+
-          T(372,208,'Proximal',{size:14,anchor:'start',fill:C.mint,weight:900})+
-          T(372,226,'nearer the trunk',{size:13,anchor:'start',fill:C.muted,weight:650})+
-          circ(243,254,6,C.peri)+ln(236,252,154,238,C.line,2)+
-          T(148,234,'Distal',{size:14,anchor:'end',fill:C.peri,weight:900})+
-          T(148,252,'farther away',{size:13,anchor:'end',fill:C.muted,weight:650})+
+          /* Round 9 (V6): both markers sit on the same arm the caption
+             teaches with — proximal on the elbow (287,122), distal on
+             the wrist (279,154) of the viewer's-right arm. Before, the
+             proximal dot sat on the thigh and the distal dot floated
+             below the shoe. */
+          circ(287,122,6,C.mint)+ln(293,120,366,112,C.line,2)+
+          T(372,108,'Proximal',{size:14,anchor:'start',fill:C.mint,weight:900})+
+          T(372,126,'nearer the trunk',{size:13,anchor:'start',fill:C.muted,weight:650})+
+          circ(279,154,6,C.peri)+ln(285,156,366,196,C.line,2)+
+          T(372,192,'Distal',{size:14,anchor:'start',fill:C.peri,weight:900})+
+          T(372,210,'farther away',{size:13,anchor:'start',fill:C.muted,weight:650})+
           pill(260,290,'Inferior · below',C.peri,C.dark,13)+
           T(260,330,'Anterior front · posterior back · supine face up · prone face down',
             {size:13,fill:C.muted,weight:750});
@@ -1313,7 +1329,7 @@
   diagrams.redflags = {
     title:'Red flags worth escalating',
     alt:'Six warning cards under a flag: new confusion, chest pressure, stroke signs, labored breathing, poor perfusion and bleeding or sudden severe pain.',
-    blankAlt:'A plain flag above unlabelled organ cards.',
+    blankAlt:'A plain flag above six unlabelled cards with a brain, heart, face, lungs and drops.',
     caption:'The brain is often the first organ to complain, and respiratory rate is one of the most undercounted vital signs. A number that does not match the patient is itself a red flag: recheck both.',
     svg:function(L){
       var s=open();
@@ -1345,6 +1361,282 @@
         s+=card(x,y,156,132,L?C.roseDeep:C.line)+G(x+78,y+(L?42:66),0.88,items[i][0]);
         if(L) s+=T(x+78,y+96,items[i][1],{size:13.5,weight:900})+
           T(x+78,y+118,items[i][2],{size:13,fill:C.muted,weight:650});
+      }
+      return close(s);
+    }
+  };
+
+  /* ================= Round 9 additions (Dec 23, 2026) =================
+     Two neutral pre-answer plates (respview, surface) replace blanks
+     that handed over their answers, and five labelled plates
+     (feedbackloop, patientid, tissue, ambulate, sedation) are mapped
+     post-only in visual-map.js: nothing renders before answering, the
+     labelled plate appears after the answer or on the card back. */
+
+  /* ---------------- respiratory system, whole view ----------------
+     Neutral pre for organs-04 / fc-organs-04: the whole breathing
+     pathway with nothing magnified, so the alveoli close-up (and its
+     "air sacs" alt text) no longer gives the answer away. */
+  diagrams.respview = {
+    title:'The breathing pathway, whole view',
+    alt:'The whole breathing pathway in one view: nose and mouth, the trachea or windpipe, the two bronchi and both lungs, with the diaphragm domed below.',
+    blankAlt:'Unlabelled head, windpipe and chest with both lungs shown whole.',
+    caption:'One pathway in and out: air enters at the nose and mouth, travels down the windpipe, and spreads through the bronchi into both lungs. Nothing here is magnified; the fine detail waits in the gas-exchange diagram.',
+    svg:function(L){
+      var s=open();
+      /* neck and a simple frontal head above the windpipe */
+      s+=rect(249,70,22,30,7,'url(#hcSkin)','none',0)+
+        ell(234,50,4.5,7,'url(#hcSkin)')+ell(286,50,4.5,7,'url(#hcSkin)')+
+        ell(260,48,25,29,'url(#hcSkin)')+
+        P('M235 46 C233 24 245 13 260 13 C275 13 287 24 285 46 C281 31 271 26 260 26 '+
+          'C249 26 239 31 235 46 Z','none',0,'#1d1410')+
+        P('M250 46 C252 45 254 45 256 46 M264 46 C266 45 268 45 270 46','#241610',1.4,'none')+
+        P('M260 48 C261 52 261 55 259 57','rgba(110,64,42,.7)',1.4,'none')+
+        P('M253 63 C256 64.5 264 64.5 267 63','#7c4638',1.8,'none')+
+        /* both lungs whole, trachea and bronchi, nothing magnified */
+        G(260,196,1.9, lungsI(L?C.rose:C.card3))+
+        /* diaphragm domed under the lungs */
+        P('M170 276 C212 246 308 246 350 276',L?'#b04a44':C.line,5,'none')+
+        P('M186 288 C220 264 300 264 334 288',L?'rgba(176,74,68,.45)':'rgba(90,58,110,.5)',3,'none');
+      if(L){
+        s+=ln(283,40,378,38,C.line,2)+
+          T(384,42,'Nose and mouth',{size:13.5,anchor:'start',weight:850})+
+          ln(253,128,160,112,C.line,2)+
+          T(154,108,'Trachea (windpipe)',{size:13.5,anchor:'end',weight:850})+
+          ln(243,184,160,198,C.line,2)+
+          T(154,202,'Bronchus',{size:13.5,anchor:'end',weight:850})+
+          ln(330,208,378,216,C.line,2)+
+          T(384,220,'Lung',{size:13.5,anchor:'start',weight:850})+
+          ln(318,262,378,276,C.line,2)+
+          T(384,280,'Diaphragm',{size:13.5,anchor:'start',weight:850});
+      }
+      return close(s);
+    }
+  };
+
+  /* ---------------- neutral clinical work surface ----------------
+     Neutral pre for safety-01/02 and their cards: a ready surface with
+     no hygiene supplies drawn, so no product in the picture can point
+     at the answer the way the sanitizer bottle did. */
+  diagrams.surface = {
+    title:'A clear work surface',
+    alt:'A clear clinical work surface with a covered tray and a closed patient chart.',
+    blankAlt:'Unlabelled clinical counter with a covered tray and a closed chart.',
+    caption:'A tidy surface, a covered tray and a closed chart: the room is ready, and nothing has been chosen yet.',
+    svg:function(L){
+      var s=open();
+      /* counter with legs and a floor line */
+      s+=rect(70,214,380,15,6,'url(#hcMetal)','rgba(40,30,50,.5)',1)+
+        rect(88,229,13,80,4,'#2c3242','none',0)+rect(419,229,13,80,4,'#2c3242','none',0)+
+        ln(44,312,476,312,C.line,2)+
+        /* covered tray: cloth draped over a shallow tray */
+        rect(118,196,156,9,4,'url(#hcMetal)','#767c8a',1)+
+        P('M124 196 C138 162 254 162 268 196 Z','rgba(120,110,140,.35)',1.2,'url(#hcPlastic)')+
+        P('M150 176 C180 166 214 166 242 176','rgba(90,80,110,.4)',2,'none')+
+        P('M132 196 L132 188 M260 196 L260 188','rgba(90,80,110,.35)',2,'none')+
+        /* closed chart on a clipboard, leaning at the back */
+        '<g transform="rotate(5 372 158)">'+
+        rect(330,102,86,112,7,'#3c4c74','rgba(15,8,22,.5)',1.2)+
+        rect(341,118,64,84,3,'#ece5d8','none',0)+
+        rect(356,100,34,13,5,'url(#hcMetal)','#767c8a',1)+
+        ln(350,138,396,138,'rgba(90,80,110,.45)',2.4)+
+        ln(350,156,396,156,'rgba(90,80,110,.45)',2.4)+
+        ln(350,174,382,174,'rgba(90,80,110,.45)',2.4)+'</g>';
+      if(L){
+        s+=ln(196,164,196,120,C.line,2)+
+          T(196,106,'Covered tray',{size:13.5,weight:850})+
+          ln(300,222,330,262,C.line,2)+
+          T(336,276,'Work surface',{size:13.5,anchor:'start',weight:850})+
+          ln(398,128,440,104,C.line,2)+
+          T(446,100,'Patient chart,',{size:13.5,anchor:'start',weight:850})+
+          T(446,118,'closed',{size:13.5,anchor:'start',weight:850});
+      }
+      return close(s);
+    }
+  };
+
+  /* ---------------- negative feedback loop (post-only) ---------------- */
+  diagrams.feedbackloop = {
+    title:'Negative feedback: the loop that answers a change',
+    alt:'A three-step loop in a circle: a change is sensed, the control centre compares it with the set point, and the response reverses the change, so the value returns toward its range.',
+    blankAlt:'Unlabelled three cards joined by arrows in a circle.',
+    caption:'Negative feedback opposes the change instead of amplifying it: sense, compare, reverse, until the value settles back inside its workable range and the signal fades.',
+    svg:function(L){
+      var s=open();
+      /* loop arrows on a circle of radius ~105 around (260,184) */
+      s+=P('M326 96 C376 122 398 156 402 200',C.mint,4,'none')+
+        poly('402,214 393,196 411,196',C.mint)+
+        P('M332 264 C282 288 238 288 188 264',C.peach,4,'none')+
+        poly('174,264 192,255 192,273',C.peach)+
+        P('M118 200 C122 156 144 122 194 96',C.peri,4,'none')+
+        poly('208,88 192,86 200,102',C.peri);
+      /* three step cards: icon left, two short lines of text right */
+      s+=card(175,40,170,72,C.rose)+G(207,78,0.6,thermoI(C.roseDeep))+
+        card(281,228,170,72,C.peri)+G(313,266,0.55,brainI(C.rose,C.bg))+
+        card(69,228,170,72,C.mint)+G(101,266,0.85,dropI(C.peri));
+      if(L){
+        s+=T(238,70,'Change is',{size:13,anchor:'start',weight:900})+
+          T(238,90,'sensed',{size:13,anchor:'start',weight:900})+
+          T(344,258,'Control centre',{size:12.5,anchor:'start',weight:900})+
+          T(344,278,'compares',{size:12,anchor:'start',fill:C.muted,weight:650})+
+          T(124,258,'Response',{size:12.5,anchor:'start',weight:900})+
+          T(124,278,'reverses the change',{size:11,anchor:'start',fill:C.muted,weight:650})+
+          T(260,176,'back toward',{size:13.5,fill:C.muted,weight:800})+
+          T(260,196,'the set point',{size:13.5,fill:C.muted,weight:800});
+      } else {
+        s+=dots([[262,66],[262,86],[388,256],[388,276],[168,256],[168,276]],4,C.line);
+      }
+      return close(s);
+    }
+  };
+
+  /* ---------------- two patient identifiers (post-only) ---------------- */
+  diagrams.patientid = {
+    title:'Two patient identifiers',
+    alt:'A wristband and a patient chart carrying the same two example identifiers, a full name and a date of birth, with a tick showing they match.',
+    blankAlt:'Unlabelled wristband beside a plain chart page.',
+    caption:'Two identifiers, checked against the person and the record, before medicines, blood draws, procedures and specimens. The name and date on this plate are made-up examples.',
+    svg:function(L){
+      var s=open();
+      /* wristband card */
+      s+=card(30,78,224,196,C.rose)+
+        rect(52,148,180,66,10,'url(#hcPlastic)','rgba(90,90,100,.5)',1)+
+        circ(66,181,4.5,'#8a8496')+circ(218,181,4.5,'#8a8496')+
+        rect(52,170,180,3,1.5,'rgba(90,80,110,.35)','none',0);
+      /* chart card */
+      s+=card(266,78,224,196,C.peri)+
+        rect(292,120,172,128,4,'#ece5d8','none',0)+
+        rect(292,120,172,20,4,'#cbbfa8','none',0);
+      if(L){
+        s+=T(142,112,'Wristband',{size:15,weight:900})+
+          T(142,238,'identifier 1 · full name',{size:12,fill:C.muted,weight:700})+
+          T(142,258,'identifier 2 · date of birth',{size:12,fill:C.muted,weight:700})+
+          T(142,174,'EXAMPLE, Alex',{size:13.5,fill:C.dark,weight:850})+
+          T(142,196,'DOB 00 / 00 / 0000',{size:12.5,fill:C.dark,weight:800})+
+          T(378,112,'Patient chart',{size:15,weight:900})+
+          T(378,168,'EXAMPLE, Alex',{size:13,fill:C.dark,weight:850})+
+          T(378,192,'DOB 00 / 00 / 0000',{size:12.5,fill:C.dark,weight:800})+
+          circ(378,224,12,C.mint)+
+          P('M371 224 L376 229 L385 218',C.dark,3,'none')+
+          pill(260,316,'Two identifiers · they must match',C.mint,C.dark,13);
+      } else {
+        s+=dots([[110,174],[142,174],[174,174]],4,'rgba(90,80,110,.6)')+
+          dots([[110,196],[142,196],[174,196]],4,'rgba(90,80,110,.6)')+
+          dots([[346,168],[378,168],[410,168]],4,'rgba(90,80,110,.6)')+
+          dots([[346,192],[378,192],[410,192]],4,'rgba(90,80,110,.6)');
+      }
+      return close(s);
+    }
+  };
+
+  /* ---------------- benign vs malignant (post-only) ---------------- */
+  diagrams.tissue = {
+    title:'Benign stays put, malignant invades',
+    alt:'Two tissue cross-sections: a smooth round growth enclosed in its capsule in one, and an irregular growth pushing through neighbouring tissue toward a vessel in the other.',
+    blankAlt:'Unlabelled tissue sections with a round lump in one and an irregular lump in the other.',
+    caption:'Benign growths stay local and enclosed; malignant ones invade neighbouring tissue and can spread. Shape is a clue, never a diagnosis: only testing the tissue itself confirms which kind a growth is.',
+    svg:function(L){
+      var s=open();
+      function layers(x){
+        return rect(x,96,216,34,6,'#d9a88e','none',0)+
+          rect(x,130,216,30,4,'#e8d9b0','none',0)+
+          P('M'+x+' 196 L'+(x+216)+' 196 L'+(x+216)+' 226 L'+x+' 226 Z','none',0,'#9c4a44')+
+          rect(x,160,216,36,3,'#c4746e','none',0)+
+          P('M'+x+' 168 C'+(x+54)+' 160 '+(x+108)+' 176 '+(x+162)+' 166 C'+(x+186)+' 162 '+(x+204)+' 166 '+(x+216)+' 164 L'+(x+216)+' 196 L'+x+' 196 Z','none',0,'rgba(156,74,68,.55)');
+      }
+      /* benign: smooth encapsulated lump, layers intact around it */
+      s+=card(24,52,232,236,C.mint)+layers(32)+
+        circ(144,168,33,'url(#hcNode)','#fdf2f6',3.5)+
+        circ(144,168,26,'rgba(253,242,246,.18)','none',0)+
+        circ(132,156,7,'rgba(255,240,225,.55)','none',0);
+      /* malignant: irregular mass breaking the layers, reaching a vessel */
+      s+=card(264,52,232,236,C.rose)+layers(272)+
+        P('M392 138 C404 130 420 140 420 152 C432 156 434 172 426 180 C434 192 426 206 412 204 '+
+          'C406 218 388 220 380 208 C364 212 352 198 358 186 C344 180 344 160 356 154 '+
+          'C352 140 366 130 378 136 C382 130 390 132 392 138 Z','rgba(90,30,50,.6)',1.6,'url(#hcNode)')+
+        P('M420 176 C436 172 448 176 458 186','rgba(140,50,60,.9)',7,'none')+
+        rect(452,120,15,106,7,'rgba(90,20,30,.85)','none',0)+
+        rect(455,124,9,98,4,'#a8323a','none',0);
+      if(L){
+        s+=T(140,80,'Benign',{size:16,fill:C.mint,weight:900})+
+          T(140,268,'smooth, enclosed,',{size:12.5,fill:C.muted,weight:700})+
+          T(140,286,'stays in one place',{size:12.5,fill:C.muted,weight:700})+
+          T(380,80,'Malignant',{size:16,fill:C.rose,weight:900})+
+          T(380,268,'irregular edges, invades,',{size:12.5,fill:C.muted,weight:700})+
+          T(380,286,'can spread',{size:12.5,fill:C.muted,weight:700});
+      }
+      return close(s);
+    }
+  };
+
+  /* ---------------- ambulate (post-only) ---------------- */
+  diagrams.ambulate = {
+    title:'Ambulate: up and walking',
+    alt:'A patient walking with a gait belt around the waist while a clinician walks alongside, ready to steady them.',
+    blankAlt:'Unlabelled patient walking beside a clinician.',
+    caption:'Ambulate simply means walk. Getting a patient up and moving, with support close by, is itself part of recovery.',
+    svg:function(L){
+      var s=open();
+      s+=ln(48,254,472,254,C.line,2)+
+        P('M132 240 C180 226 268 226 330 242','rgba(90,58,110,.6)',2.5,'none')+
+        /* patient, mid-stride: head, gown torso, swinging arms, split legs */
+        circ(216,104,17,'url(#hcSkin)')+
+        P('M199 100 C197 84 206 74 216 74 C226 74 235 84 233 100 C229 88 224 84 216 84 '+
+          'C208 84 202 88 199 100 Z','none',0,'#1d1410')+
+        P('M204 122 C214 118 226 120 232 128 L228 184 L198 184 L196 140 C196 130 198 125 204 122 Z',
+          'rgba(15,8,22,.5)',1,'#5a6ea8')+
+        P('M228 132 C242 140 250 152 250 166','url(#hcSkin)',9,'none')+
+        P('M202 132 C190 142 184 154 186 168','url(#hcSkin)',9,'none')+
+        rect(196,172,34,11,4,C.roseDeep,'none',0)+
+        P('M220 183 C230 202 244 218 260 230','#33406b',13,'none')+
+        P('M206 183 C196 200 184 214 168 224','#33406b',13,'none')+
+        ell(266,236,11,5,'url(#hcPlastic)')+ell(162,230,11,5,'url(#hcPlastic)')+
+        /* clinician alongside, a half-step behind */
+        G(336,182,0.95,personI('#7a4a5e'))+
+        P('M318 176 C306 180 296 186 288 194','url(#hcSkin)',8,'none');
+      if(L){
+        s+=pill(212,42,'Up and walking',C.mint,C.dark,13)+
+          T(212,292,'Patient walking',{size:13.5,weight:850})+
+          T(212,312,'gait belt on, mid-stride',{size:12.5,fill:C.muted,weight:700})+
+          T(336,292,'Clinician alongside',{size:13.5,weight:850})+
+          T(336,312,'close enough to steady',{size:12.5,fill:C.muted,weight:700});
+      }
+      return close(s);
+    }
+  };
+
+  /* ---------------- sedative, watched (post-only) ---------------- */
+  diagrams.sedation = {
+    title:'A sedative calms, and watching continues',
+    alt:'A patient resting in a raised bed under a blanket, a monitor showing a slow steady trace, and a clinician standing close by.',
+    blankAlt:'Unlabelled patient resting in a bed beside a monitor and a clinician.',
+    caption:'A sedative calms a person and makes them sleepy. Breathing and responsiveness still need watching until the person is fully awake again.',
+    svg:function(L){
+      var s=open();
+      /* monitor on a stand */
+      s+=rect(328,80,92,64,8,'url(#hcDevice)','rgba(15,8,22,.6)',1.2)+
+        wave(340,114,68,C.mint,9)+
+        ln(374,144,374,246,'#2c3242',6)+ln(348,248,400,248,'#2c3242',6)+
+        circ(410,92,4,C.roseDeep)+
+        /* bed: raised head, pillow, patient under a blanket */
+        rect(48,234,292,12,5,'url(#hcMetal)','rgba(40,30,50,.5)',1)+
+        rect(62,246,12,44,4,'#2c3242','none',0)+rect(318,246,12,44,4,'#2c3242','none',0)+
+        P('M48 234 L48 168 L138 140 L150 234 Z','none',0,C.card2)+
+        ell(104,160,32,12,'#ece5d8')+
+        circ(102,148,15,'url(#hcSkin)')+
+        P('M87 146 C86 134 94 127 102 127 C110 127 118 134 117 146 C113 136 108 133 102 133 '+
+          'C96 133 90 136 87 146 Z','none',0,'#1d1410')+
+        P('M94 150 C97 152 100 152 102 151','rgba(60,36,26,.8)',1.6,'none')+
+        P('M118 178 C170 158 260 152 340 164 L340 234 L118 234 Z','rgba(15,8,22,.45)',1,'#4a5a8a')+
+        P('M126 186 C180 168 250 164 320 172','rgba(255,255,255,.22)',3,'none')+
+        /* clinician standing close */
+        G(458,198,0.6,personI('#7a4a5e'));
+      if(L){
+        s+=pill(150,44,'Resting comfortably',C.peach,C.dark,12.5)+
+          ln(150,58,120,128,C.line,2)+
+          pill(374,44,'Monitor watched',C.mint,C.dark,12.5)+
+          T(150,282,'Patient resting in bed',{size:13,fill:C.muted,weight:750})+
+          T(430,282,'Clinician close by',{size:13,fill:C.muted,weight:750});
       }
       return close(s);
     }

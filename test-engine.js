@@ -443,7 +443,7 @@ const idx = C.buildTermIndex(glossary), m = C.termMatcher(idx);
          return v[0] >= 0 && v[1] >= 0 && v[0] + v[2] <= 320.1 && v[1] + v[3] <= 480.1; })),
      'every preview crop stays inside the drawing');
   const swSrc = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
-  ok(swSrc.includes('healthcare-core-quiz-v7'), 'service worker cache bumped for Round 8 place-keeping');
+  ok(swSrc.includes('healthcare-core-quiz-v8'), 'service worker cache bumped for Round 9 diagrams');
 }
 
 /* ---- diagrams: blank before answering, labelled after ---- */
@@ -457,9 +457,11 @@ const idx = C.buildTermIndex(glossary), m = C.termMatcher(idx);
     const map = global.window.QUIZ_VISUAL_MAP || { questions: {}, flashcards: {} };
     const EXPECTED = ['vitals','bp','bmi','systems','heartflow','alveoli','organs','kidney',
       'phscale','electrolytes','labs','fluids','infection','conversions','shock','acidbase',
-      'wordparts','positions','redflags'];
+      'wordparts','positions','redflags',
+      /* Round 9: two neutral pre-answer plates + five post-only plates */
+      'respview','surface','feedbackloop','patientid','tissue','ambulate','sedation'];
     eq(Object.keys(diagrams).sort().join(), EXPECTED.slice().sort().join(),
-       'exactly the 19 promised diagrams');
+       'exactly the 26 promised diagrams (19 original + 7 Round 9)');
     EXPECTED.forEach(id => {
       const d = diagrams[id] || {};
       const blank = typeof d.svg === 'function' ? d.svg(false) : '';
@@ -474,13 +476,16 @@ const idx = C.buildTermIndex(glossary), m = C.termMatcher(idx);
       const ids = new Set(items.map(x => x.id));
       const mapped = Object.keys(map[kind]);
       ok(mapped.every(id => ids.has(id)), kind + ': every mapped id exists in data.js');
-      ok(mapped.every(id => diagrams[map[kind][id].pre] && diagrams[map[kind][id].post]),
+      /* A null pre is the Round 9 post-only wiring: nothing renders
+         before the reveal, so there is no pre diagram id to validate. */
+      ok(mapped.every(id => (map[kind][id].pre === null || diagrams[map[kind][id].pre]) &&
+                            diagrams[map[kind][id].post]),
          kind + ': every mapped diagram id is valid');
       ok(mapped.length >= floor, kind + ' coverage at least ' + floor + ' (got ' + mapped.length +
          ' of ' + items.length + ')');
     });
     ok(EXPECTED.every(id => [...Object.values(map.questions), ...Object.values(map.flashcards)]
-         .some(a => a.post === id)), 'every diagram is used somewhere');
+         .some(a => a.post === id || a.pre === id)), 'every diagram is used somewhere');
     /* Reveal rule: only a truly revealed answer gets the labelled post
        diagram. In the quiz that flag is quiz.answered, which Second
        Chance returns before setting, so a caught first attempt stays
@@ -524,6 +529,58 @@ const idx = C.buildTermIndex(glossary), m = C.termMatcher(idx);
        'blank heart has no oxygen colour or thick-wall giveaway');
     ok(!diagrams.bp.svg(false).includes('#b02a32') && diagrams.bp.svg(true).includes('#b02a32'),
        'blank dial has no needle');
+    /* ---- Round 9: leak fixes, direction markers, heart leaders,
+       post-only plates ---- */
+    eq(C.visualFor(map.questions, 'organs-04', false).diagram, 'respview',
+       'organs-04 before answering: neutral whole-pathway pre, not the alveoli close-up');
+    eq(C.visualFor(map.questions, 'organs-04', true).diagram, 'alveoli',
+       'organs-04 after answering: labelled alveoli');
+    eq(C.visualFor(map.flashcards, 'fc-organs-04', false).diagram, 'respview',
+       'fc-organs-04 front: neutral whole-pathway pre');
+    ok(!diagrams.respview.blankAlt.includes('air sacs') &&
+       !diagrams.respview.svg(false).includes('alveoli'),
+       'respview blank carries no answer gloss');
+    ['safety-01', 'safety-02'].forEach(id => {
+      eq(C.visualFor(map.questions, id, false).diagram, 'surface',
+         id + ' before answering: neutral work surface, no sanitizer bottle');
+      eq(C.visualFor(map.questions, id, true).diagram, 'infection',
+         id + ' after answering: labelled chain of infection');
+    });
+    ['fc-safety-01', 'fc-safety-02'].forEach(id => {
+      eq(C.visualFor(map.flashcards, id, false).diagram, 'surface',
+         id + ' front: neutral work surface');
+    });
+    ok(!diagrams.positions.svg(false).includes('stroke-dasharray'),
+       'positions blank has no midline (terminology-26 leak removed)');
+    ok(diagrams.positions.svg(true).includes('stroke-dasharray'),
+       'positions labelled keeps the midline, drawn over the body');
+    ok(!diagrams.positions.blankAlt.includes('midline'),
+       'positions blankAlt no longer names the midline');
+    ok(diagrams.positions.svg(true).includes('cx="287" cy="122"') &&
+       diagrams.positions.svg(true).includes('cx="279" cy="154"'),
+       'proximal dot on the elbow, distal dot on the wrist of the same arm');
+    ok(diagrams.heartflow.svg(true).includes('M328 104 C342 96 352 88 358 78') &&
+       diagrams.heartflow.svg(true).includes('M274 104 C258 96 248 88 242 78'),
+       'pulmonary veins are drawn entering the left atrium');
+    ok(!visSrc.includes('M306 108 C306 78 322 64 340 52'),
+       'the stray vessel the pulmonary-veins leader used to land on is gone');
+    ok(diagrams.heartflow.svg(true).includes('M354 86') ||
+       visSrc.includes('ln(354,86,382,96'),
+       'pulmonary veins leader anchored on a pulmonary vein');
+    const POST_ONLY = [['questions', 'advanced-02', 'feedbackloop'],
+      ['questions', 'safety-08', 'patientid'], ['questions', 'terminology-44', 'tissue'],
+      ['flashcards', 'fc-safety-08', 'patientid'], ['flashcards', 'fc-terminology-27', 'tissue'],
+      ['flashcards', 'fc-terminology-61', 'ambulate'], ['flashcards', 'fc-terminology-70', 'sedation']];
+    POST_ONLY.forEach(([kind, id, plate]) => {
+      const pre = C.visualFor(map[kind], id, false);
+      const post = C.visualFor(map[kind], id, true);
+      ok(pre && !pre.diagram && pre.labeled === false,
+         id + ': post-only plate renders nothing before the reveal');
+      ok(post && post.diagram === plate && post.labeled === true,
+         id + ': labelled ' + plate + ' plate after the reveal');
+    });
+    eq(Object.keys(map.questions).length + Object.keys(map.flashcards).length, 308,
+       'coverage is 308 of 315 after the seven post-only plates');
   }
 }
 

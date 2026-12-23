@@ -14,10 +14,18 @@
    (nephr-itis, bronchodilator, diuretic) show the generic word-parts
    diagram first and the specific organ only after answering. Poor
    perfusion likewise starts as a generic red flag, not the shock
-   diagram. Left as text on purpose, because no diagram honestly helps:
-   subjective pain reporting, two patient identifiers, negative
-   feedback, contraindication, acute/chronic, benign/malignant,
-   ambulate, nothing by mouth / as needed, and sedative.
+   diagram. Items stay text-only BEFORE answering when no honest
+   pre-answer picture exists: subjective pain reporting, two patient
+   identifiers, negative feedback, contraindication, acute/chronic,
+   benign/malignant, ambulate, nothing by mouth / as needed, and
+   sedative. Round 9 (Dec 23, 2026): seven of those records gained a
+   labelled plate that renders POST-ONLY — their pre is null, so
+   nothing at all is drawn before answering or on a card front, and
+   the plate appears only after the answer, on the card back, and in
+   the Study gallery. The pre-answer state for them is unchanged.
+   Round 9 also gave organs-04 a neutral whole-pathway pre (respview)
+   and safety-01/02 a neutral work-surface pre (surface), because the
+   alveoli close-up and the sanitizer bottle handed over their answers.
 
    Works in the browser (window) and in Node tests (globalThis). */
 (function (root) {
@@ -44,7 +52,8 @@
     'systems-07 systems-08 systems-09 systems-10 systems-11 advanced-01');
   q('heartflow', 'organs-01 organs-02 organs-03 organs-05 advanced-07 advanced-08 ' +
     'advanced-09 advanced-10 terminology-17');
-  q('alveoli', 'organs-04 terminology-18 terminology-20 terminology-23 terminology-48');
+  q('alveoli', 'terminology-18 terminology-20 terminology-23 terminology-48');
+  q('respview', 'alveoli', 'organs-04');            /* Round 9: neutral whole-pathway pre */
   q('organs', 'organs-06 organs-08 organs-09 organs-10 organs-11 terminology-39');
   q('kidney', 'organs-07 labs-09 labs-10 advanced-14');
   q('phscale', 'labs-01');
@@ -53,8 +62,9 @@
   q('labs', 'labs-04 labs-05 labs-11 labs-12 labs-13 labs-14');
   q('fluids', 'fluids-01 fluids-02 fluids-03 fluids-04 fluids-05 fluids-06 fluids-07 ' +
     'fluids-08 terminology-47');
-  q('infection', 'safety-01 safety-02 safety-03 safety-04 safety-05 safety-06 safety-07 ' +
+  q('infection', 'safety-03 safety-04 safety-05 safety-06 safety-07 ' +
     'terminology-24');
+  q('surface', 'infection', 'safety-01 safety-02'); /* Round 9: neutral work-surface pre */
   q('conversions', 'conversions-01 conversions-02 conversions-03 conversions-04 ' +
     'conversions-05 conversions-06 conversions-07 conversions-08 conversions-09 conversions-10');
   q('shock', 'advanced-13 terminology-19');
@@ -85,7 +95,7 @@
     'fc-systems-06 fc-systems-07 fc-systems-08 fc-systems-09 fc-systems-10 fc-systems-11 ' +
     'fc-advanced-01');
   f('heartflow', 'fc-organs-01 fc-organs-02 fc-organs-03 fc-organs-05 fc-advanced-05 fc-advanced-06');
-  f('alveoli', 'fc-organs-04');
+  f('respview', 'alveoli', 'fc-organs-04');         /* Round 9: neutral whole-pathway pre */
   f('organs', 'fc-organs-06 fc-organs-08 fc-organs-09 fc-organs-10 fc-organs-11 fc-terminology-32');
   f('kidney', 'fc-organs-07 fc-labs-09 fc-labs-10 fc-advanced-09');
   f('phscale', 'fc-labs-01');
@@ -94,8 +104,9 @@
   f('labs', 'fc-labs-04 fc-labs-05 fc-labs-11 fc-labs-12 fc-labs-13 fc-labs-14');
   f('fluids', 'fc-fluids-01 fc-fluids-02 fc-fluids-03 fc-fluids-04 fc-fluids-05 fc-fluids-06 ' +
     'fc-fluids-07 fc-fluids-08');
-  f('infection', 'fc-safety-01 fc-safety-02 fc-safety-03 fc-safety-04 fc-safety-05 ' +
+  f('infection', 'fc-safety-03 fc-safety-04 fc-safety-05 ' +
     'fc-safety-06 fc-safety-07 fc-terminology-55');
+  f('surface', 'infection', 'fc-safety-01 fc-safety-02'); /* Round 9: neutral work-surface pre */
   f('conversions', 'fc-conversions-01 fc-conversions-02 fc-conversions-03 fc-conversions-04 ' +
     'fc-conversions-05 fc-conversions-06');
   f('shock', 'fc-advanced-08');
@@ -125,6 +136,19 @@
   f('wordparts', 'redflags', 'fc-terminology-53 fc-terminology-54');
   f('wordparts', 'bp', 'fc-terminology-66');
   f('wordparts', 'infection', 'fc-terminology-68');
+
+  /* ================= Round 9: post-only plates =================
+     pre is null: visualFor hands the renderer a null diagram before
+     the reveal, so these items render exactly as they did when they
+     were unmapped — text only — and the labelled plate appears only
+     after answering, on the card back, and in the Study gallery. */
+  q(null, 'feedbackloop', 'advanced-02');
+  q(null, 'patientid', 'safety-08');
+  q(null, 'tissue', 'terminology-44');
+  f(null, 'patientid', 'fc-safety-08');
+  f(null, 'tissue', 'fc-terminology-27');
+  f(null, 'ambulate', 'fc-terminology-61');
+  f(null, 'sedation', 'fc-terminology-70');
 
   root.QUIZ_VISUAL_MAP = { questions: questions, flashcards: flashcards };
 })(typeof window !== 'undefined' ? window : globalThis);

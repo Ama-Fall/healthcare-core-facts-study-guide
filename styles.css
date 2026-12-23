@@ -104,7 +104,8 @@ button:disabled{cursor:not-allowed}
 .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:center}
 .hero-art,.shop-art{border-radius:24px;overflow:hidden;border:1px solid rgba(255,196,163,.4);box-shadow:var(--shadow);line-height:0}
 .hero-art svg,.shop-art svg{width:100%;height:auto;display:block}
-.level-card{background:var(--card-grad);border:1px solid rgba(197,163,220,.28);border-radius:18px;padding:16px;margin-top:18px}
+.level-card{background:linear-gradient(155deg,#3d2340 0%,#2a173d 58%,#38203c 100%);
+  border:1px solid rgba(255,196,163,.42);border-top:5px solid #ffc4a3;border-radius:18px;padding:16px;margin-top:18px}
 .level-card .bar{margin:10px 0}.level-card p{margin:0}
 
 /* modes and modules */
@@ -163,7 +164,8 @@ button:disabled{cursor:not-allowed}
   border:1.5px solid var(--line);background:#180b24;color:var(--ink);font:inherit}
 .glossary-search::placeholder{color:var(--muted)}
 .glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:13px}
-.glossary-card{background:var(--card-grad);border:1px solid rgba(197,163,220,.3);border-radius:17px;
+.glossary-card{background:linear-gradient(155deg,#26304f 0%,#241a3d 60%,#2a2148 100%);
+  border:1px solid rgba(169,184,255,.42);border-top:5px solid #a9b8ff;border-radius:17px;
   padding:16px;box-shadow:var(--shadow)}
 .glossary-card h3{color:var(--accent)}
 .glossary-card p:last-child{margin-bottom:0}
@@ -189,7 +191,8 @@ button:disabled{cursor:not-allowed}
   border:1.5px solid var(--line);color:var(--muted);font-weight:800}
 .slot-tab.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
-.shop-card{background:var(--card-grad);border:1px solid rgba(197,163,220,.3);border-radius:19px;
+.shop-card{background:linear-gradient(155deg,#3a1f3d 0%,#2a173d 58%,#331b3a 100%);
+  border:1px solid rgba(255,158,181,.38);border-top:5px solid #ff9eb5;border-radius:19px;
   padding:13px;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .shop-card .btn{margin-top:auto;width:100%}
 .shop-preview{border-radius:14px;overflow:hidden;line-height:0;background:#1c0f26;margin-bottom:11px}
@@ -206,7 +209,8 @@ button:disabled{cursor:not-allowed}
 
 /* progress */
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-top:18px}
-.stat-card{background:var(--card-grad);border:1px solid rgba(197,163,220,.28);border-radius:17px;padding:15px}
+.stat-card{background:linear-gradient(155deg,#1f3a30 0%,#241a3d 62%,#2a2138 100%);
+  border:1px solid rgba(159,232,201,.4);border-top:5px solid #9fe8c9;border-radius:17px;padding:15px}
 .stat-card span{display:block;color:var(--muted);font-size:.8rem;font-weight:760}
 .stat-card strong{font-size:1.45rem;letter-spacing:-.02em}
 .accuracy-row{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:11px 0;border-bottom:1px solid rgba(197,163,220,.18)}
@@ -236,11 +240,12 @@ textarea{width:100%;margin:7px 0 4px;padding:12px;border-radius:13px;border:1.5p
   width:max-content;max-width:calc(100vw - 28px);background:#fdf2f6;color:#2a1030;font-weight:820;
   border-radius:999px;padding:11px 18px;box-shadow:var(--shadow);text-align:center}
 .celebration{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden}
-.particle{position:absolute;top:-4vh;width:10px;height:14px;border-radius:3px;animation:fall 1.35s ease-in forwards}
-.particle.fx-spark,.particle.fx-stars{border-radius:50%;width:9px;height:9px}
-.particle.fx-rings{background:transparent!important;border:3px solid var(--accent);border-radius:50%}
-.particle.fx-pulse{width:22px;height:5px;border-radius:999px}
-@keyframes fall{to{transform:translate(var(--drift),108vh) rotate(var(--spin));opacity:.15}}
+/* Round 8 F10: the celebration is an edge glow in the equipped effect's
+   colours (a key light washing the rim of the screen), not falling
+   particles. It fades out on its own and never blocks a tap. */
+.celebration-glow{opacity:0;animation:edgeGlow 1.5s ease-out forwards;
+  box-shadow:inset 0 0 0 3px var(--fx-c1,#ff9eb5),inset 0 0 90px 20px var(--fx-c2,#a9b8ff)}
+@keyframes edgeGlow{0%{opacity:0}14%{opacity:.9}100%{opacity:0}}
 
 @media (max-width:720px){
   h1{font-size:1.72rem}
@@ -248,8 +253,10 @@ textarea{width:100%;margin:7px 0 4px;padding:12px;border-radius:13px;border:1.5p
   .hero-art{max-width:330px;width:100%;margin:0 auto;order:-1}
   .shop-top{grid-template-columns:1fr}
   .shop-art{max-width:300px;width:100%;margin:0 auto}
-  .stat-label{display:none}
-  .stat-xp .stat-label{display:inline}
+  /* Round 8 F6: labels stay on every stat at phone width, just smaller;
+     a bare dot told the reader nothing. */
+  .stat{font-size:.82rem;padding:4px 9px 4px 8px}
+  .stat-label{font-size:.68rem}
   .brand-name{font-size:.94rem}
   .card{padding:16px}
   .question{font-size:1.18rem}
@@ -319,7 +326,7 @@ body.reduced-motion .celebration{display:none}
 .glossary dd{margin:2px 0 0;color:var(--ink)}
 .tab-bar button[hidden]{display:none}
 @media (max-width:720px){
-  .flashcard-inner{min-height:380px}
+  .flashcard-inner{min-height:320px}
   .fc-front-text{font-size:1.32rem}
   .tab-bar button{font-size:.72rem;padding:6px 4px}
   .tab-bar svg{width:21px;height:21px}
@@ -353,7 +360,7 @@ body.reduced-motion .flashcard-inner{transition:none}
 @media (max-width:720px){
   .quiz-visual{max-width:100%}
   .diagram-grid{grid-template-columns:1fr}
-  .flashcard.has-visual .flashcard-inner{min-height:620px}
+  .flashcard.has-visual .flashcard-inner{min-height:540px}
   .flashcard.has-visual .flashcard-face{padding:34px 14px 18px}
 }
 
@@ -388,3 +395,8 @@ body.reduced-motion .flashcard-inner{transition:none}
   .appearance-preview{display:flex;justify-content:center}
   .appearance-preview svg{width:auto;height:248px;max-width:100%}
 }
+
+/* Round 8 F7: reference index chips read as links, and anchored
+   sections land clear of the sticky header. */
+.ref-index .chip{text-decoration:none}
+.ref-anchor{scroll-margin-top:calc(var(--header-height,76px) + 12px)}

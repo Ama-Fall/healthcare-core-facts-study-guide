@@ -10,7 +10,7 @@
    on activate. Adding questions to data.js does NOT need a version bump,
    because data.js is network-first. All paths are relative so this works
    under any project subpath. */
-const VERSION = 'healthcare-core-quiz-v6';
+const VERSION = 'healthcare-core-quiz-v7';
 const PRECACHE = [
   '.',
   'index.html',

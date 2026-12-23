@@ -2253,6 +2253,11 @@
   var screen = 'home', quiz = null, shopSlot = 'top', lastRound = null, levelFilter = 'all';
   var fc = { category: 'all', level: 'all', onlyLearning: false, shuffled: false,
              order: null, index: 0, flipped: false };
+  /* Round 8 place-keeping: disclosure open state per question, inner
+     card-face scroll, shop strip scroll, reference search. Render-only
+     state, never saved, so save keys and progress are untouched. */
+  var othersOpen = {}, faceScroll = {}, slotScroll = 0, refQuery = '', restorePlace = false;
+  var barsObserver = null;
   var ACCENTS = ['#ff9eb5', '#a9b8ff', '#9fe8c9', '#ffc4a3', '#ffb7c9', '#c5b3ff'];
 
   function loadSave() {
@@ -2380,8 +2385,6 @@
   }
   function renderHeader() {
     var header = document.querySelector('.site-header');
-    if (header) document.documentElement.style.setProperty(
-      '--header-height', header.offsetHeight + 'px');
     var li = levelInfo(save.lifetimeXP);
     document.getElementById('stats').innerHTML =
       '<span class="stat stat-level"><span class="stat-label">Level</span>' + li.level + '</span>' +
@@ -2390,6 +2393,28 @@
       '<span class="stat stat-streak"><span class="stat-label">Streak</span>' + save.streak + '</span>' +
       '<span class="stat stat-days"><span class="stat-label">Days</span>' + effectiveDailyStreak(save) + '</span>' + soundToggleHTML();
     document.getElementById('level-fill').style.width = Math.round(li.fraction * 100) + '%';
+    /* Round 8 F6: measure the sticky header and the fixed tab bar AFTER
+       the stats render (labels included), publish both heights, and let
+       the measured tab-bar height drive the body/scroll padding so
+       content is never hidden under the bar. A ResizeObserver keeps the
+       measurements honest on rotation/resize. */
+    var tabBar = document.querySelector('.tab-bar');
+    function measureBars() {
+      if (header) document.documentElement.style.setProperty(
+        '--header-height', header.offsetHeight + 'px');
+      if (tabBar) {
+        document.documentElement.style.setProperty(
+          '--tabbar-height', tabBar.offsetHeight + 'px');
+        document.documentElement.style.scrollPaddingBottom =
+          'calc(var(--tabbar-height) + 12px)';
+      }
+    }
+    measureBars();
+    if (!barsObserver && typeof ResizeObserver !== 'undefined') {
+      barsObserver = new ResizeObserver(measureBars);
+      if (header) barsObserver.observe(header);
+      if (tabBar) barsObserver.observe(tabBar);
+    }
     var cardsTab = document.getElementById('tab-cards');
     if (cardsTab) cardsTab.hidden = !DATA.flashcards.length;
     ['home', 'cards', 'reference', 'shop', 'profile'].forEach(function (name) {
@@ -2423,18 +2448,7 @@
     var html = '';
     if (DATA.placeholder)
       html += '<p class="notice"><strong>Placeholder questions.</strong> The real question file has not been dropped in yet, so these are only here to test the site.</p>';
-    html += '<section class="hero"><div class="hero-copy">' +
-      '<p class="eyebrow">Night shift on the ward</p>' +
-      '<h1>Healthcare Core Facts Study Guide</h1>' +
-      '<p class="muted">Vitals, labs, organ systems, safety, red flags and medical terminology, with tappable definitions, flashcards, a study reference, experience points (XP), levels, streaks, coins, and a shop for your nurse. Progress saves on this device.</p>' +
-      '<div class="level-card"><div><strong>Level ' + li.level + '</strong><span class="muted"> · ' + li.intoLevel + ' of ' + li.needForNext +
-      ' experience points to the next level</span></div><div class="bar"><span style="width:' + Math.round(li.fraction * 100) + '%"></span></div>' +
-      '<p class="small muted">' + save.totalAnswered + ' answered · ' +
-      (save.totalAnswered ? Math.round(save.totalCorrect / save.totalAnswered * 100) : 0) +
-      ' percent correct · best streak ' + save.bestStreak + ' · ' + save.coins + ' coins</p></div></div>' +
-      '<div class="hero-art">' + characterSVG(save.equipped, { uid: 'hero', appearance: save.appearance }) + '</div></section>';
-
-    html += '<section class="section"><h2>Choose a round</h2>' + levelChips(levelFilter, 'level-filter') +
+    var modesHtml = '<section class="section home-actions"><h2>Choose a round</h2>' + levelChips(levelFilter, 'level-filter') +
       '<p class="small muted">The level filter shapes every round below except Retry Missed, which always includes everything you have missed.</p>' +
       '<div class="mode-grid">' +
       modeCard('quick', 'Quick 10', 'Ten mixed questions. The normal daily session.', Math.min(10, all), '#ffc4a3') +
@@ -2446,6 +2460,18 @@
           '<span class="mode-title">Flashcards</span><span class="mode-desc">The same facts as flip cards. Mark what you know and what you are still learning.</span>' +
           '<span class="mode-count">' + DATA.flashcards.length + ' cards</span></button>' : '') +
       '</div></section>';
+    html += modesHtml;
+    html += '<section class="hero"><div class="hero-copy">' +
+      '<p class="eyebrow">Night shift on the ward</p>' +
+      '<h1>Healthcare Core Facts Study Guide</h1>' +
+      '<p class="muted">Vitals, labs, organ systems, safety, red flags and medical terminology, with tappable definitions, flashcards, a study reference, experience points (XP), levels, streaks, coins, and a shop for your nurse. Progress saves on this device.</p>' +
+      '<div class="level-card"><div><strong>Level ' + li.level + '</strong><span class="muted"> · ' + li.intoLevel + ' of ' + li.needForNext +
+      ' experience points to the next level</span></div><div class="bar"><span style="width:' + Math.round(li.fraction * 100) + '%"></span></div>' +
+      '<p class="small muted">' + save.totalAnswered + ' answered · ' +
+      (save.totalAnswered ? Math.round(save.totalCorrect / save.totalAnswered * 100) : 0) +
+      ' percent correct · best streak ' + save.bestStreak + ' · ' + save.coins + ' coins</p></div></div>' +
+      '<div class="hero-art">' + characterSVG(save.equipped, { uid: 'hero', appearance: save.appearance }) + '</div></section>';
+
 
     html += '<section class="section"><h2>Practice by category</h2><div class="module-grid">';
     DATA.categories.forEach(function (c, i) {
@@ -2492,6 +2518,9 @@
     };
     screen = 'quiz';
     render();
+    root.scrollTo(0, 0);
+    var qEl = document.querySelector('.question');
+    if (qEl) { qEl.setAttribute('tabindex', '-1'); qEl.focus({ preventScroll: true }); }
   }
   function current() { return quiz.items[quiz.index]; }
   function correctDisplay(entry) { return entry.order.indexOf(entry.item.answer); }
@@ -2520,18 +2549,22 @@
     var item = entry.item, chosenOriginal = entry.order[quiz.chosen];
     var correct = chosenOriginal === item.answer;
     var html = '<div class="teaching ' + (correct ? 'good' : 'bad') + '" aria-live="polite">' +
-      '<h3>' + (correct ? 'Correct' : 'Not quite') + '</h3>';
+      '<h3 class="verdict" tabindex="-1">' + (correct ? 'Correct' : 'Not quite') + '</h3>';
     if (!correct) {
       var reason = wrongReasonFor(item, chosenOriginal);
-      html += '<p><strong>Why your answer is wrong:</strong> ' +
+      html += '<p><strong>Why your answer is wrong:</strong> You picked <strong>' +
+        'ABCD'[quiz.chosen] + ' · ' + terms(item.choices[chosenOriginal]) + '</strong>. ' +
         (reason ? terms(reason) : 'It does not match the standard facts for this question.') + '</p>';
     }
-    html += '<p><strong>Why the correct answer is right:</strong> ' + terms(item.why) + '</p>';
+    html += '<p><strong>Why the correct answer is right:</strong> The answer is <strong>' +
+      'ABCD'[correctDisplay(entry)] + ' · ' + terms(item.choices[item.answer]) + '</strong>. ' +
+      terms(item.why) + '</p>';
     var others = entry.order.filter(function (orig) {
       return orig !== item.answer && orig !== chosenOriginal && wrongReasonFor(item, orig);
     });
     if (others.length) {
-      html += '<details class="others"><summary>Why the other choices are wrong</summary><ul>';
+      html += '<details class="others" data-others="' + esc(item.id) + '"' +
+        (othersOpen[item.id] ? ' open' : '') + '><summary>Why the other choices are wrong</summary><ul>';
       others.forEach(function (orig) {
         html += '<li><strong>' + terms(item.choices[orig]) + ':</strong> ' + terms(wrongReasonFor(item, orig)) + '</li>';
       });
@@ -2617,6 +2650,8 @@
     quiz.coinsEarned += quiz.result.coins;
     quiz.earned = quiz.earned.concat(quiz.result.earned);
     persist(); render();
+    var verdict = document.querySelector('.teaching .verdict');
+    if (verdict) verdict.focus({ preventScroll: true });
     playSound(answerSound(correct, quiz.result));
     if (correct) celebrate();
   }
@@ -2756,27 +2791,71 @@
     });
     var card = document.getElementById('flashcard');
     if (!card) return;
-    var startX = null;
-    card.addEventListener('pointerdown', function (e) { startX = e.clientX; });
+    var startX = null, startY = null, startOnTerm = false;
+    card.addEventListener('pointerdown', function (e) {
+      startX = e.clientX; startY = e.clientY;
+      startOnTerm = !!(e.target.closest && e.target.closest('.term'));
+    });
+    card.addEventListener('pointercancel', function () {
+      startX = null; startY = null; startOnTerm = false;
+    });
     card.addEventListener('pointerup', function (e) {
       if (startX == null) return;
-      var dx = e.clientX - startX;
-      startX = null;
-      if (Math.abs(dx) > 64 && !e.target.closest('.term')) {
+      var dx = e.clientX - startX, dy = e.clientY - (startY || 0);
+      startX = null; startY = null;
+      /* Round 8 F8: a swipe must be horizontally dominant and must not
+         start or end on a tappable term. */
+      if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.5 &&
+          !startOnTerm && !(e.target.closest && e.target.closest('.term'))) {
         card.dataset.swiped = '1';
         fcMove(dx < 0 ? 1 : -1);
       }
+      startOnTerm = false;
     });
   }
 
   /* ================= reference screen ================= */
+  function glossaryList() {
+    var query = refQuery.trim().toLowerCase();
+    var list = DATA.glossary.filter(function (g) {
+      return !query || g.term.toLowerCase().indexOf(query) >= 0 ||
+        (g.def || '').toLowerCase().indexOf(query) >= 0;
+    });
+    if (!list.length)
+      return '<p class="muted">No glossary terms match that search yet.</p>';
+    return '<dl class="glossary">' + list.map(function (g) {
+      return '<div><dt>' + esc(g.term) + '</dt><dd>' + terms(g.def) + '</dd></div>';
+    }).join('') + '</dl>' +
+      (query ? '<p class="small muted">' + list.length + ' of ' + DATA.glossary.length + ' terms shown.</p>' : '');
+  }
+  function wireReference() {
+    var search = document.getElementById('glossary-search');
+    if (!search) return;
+    search.addEventListener('input', function () {
+      refQuery = search.value;
+      var list = document.getElementById('glossary-list');
+      if (list) list.innerHTML = glossaryList();
+    });
+  }
   function renderReference() {
     var html = '<p class="eyebrow">Study reference</p><h1>The ward chart.</h1>' +
       '<p class="notice"><strong>Study ranges, not clinical orders.</strong> These are common adult study ranges for learning. Real ranges vary by laboratory, age, pregnancy, and the patient in front of you, so always follow your laboratory, employer, and clinician instructions in real care.</p>' +
       '<p class="muted">Dotted words are tappable definitions, here and everywhere else on this site.</p>';
+    /* Round 8 F7: a section index up top, so the reference is a route,
+       not one long scroll. */
+    var indexLinks = [];
+    if (Object.keys(VISUALS.diagrams || {}).length) indexLinks.push('<a class="chip" href="#ref-diagrams">Diagrams</a>');
+    DATA.reference.forEach(function (section, i) {
+      indexLinks.push('<a class="chip" href="#ref-sec-' + i + '">' + esc(section.title) + '</a>');
+    });
+    if (DATA.glossary.length) indexLinks.push('<a class="chip" href="#ref-glossary">Glossary</a>');
+    if (DATA.sources.length) indexLinks.push('<a class="chip" href="#ref-sources">Sources</a>');
+    if (indexLinks.length)
+      html += '<nav class="ref-index" aria-label="Reference sections"><div class="chip-row">' +
+        indexLinks.join('') + '</div></nav>';
     var diagramIds = Object.keys(VISUALS.diagrams || {});
     if (diagramIds.length) {
-      html += '<section class="section diagram-section"><h2>Diagrams</h2>' +
+      html += '<section class="section diagram-section ref-anchor" id="ref-diagrams"><h2>Diagrams</h2>' +
         '<p class="muted">' + diagramIds.length + ' original diagrams, all labelled here. ' +
         'In practice and on a flashcard front the same pictures appear with their labels ' +
         'hidden, and the labelled version waits until you have answered or flipped. ' +
@@ -2787,7 +2866,7 @@
     }
     if (!DATA.reference.length) html += '<p class="muted">No reference sections in the data yet.</p>';
     DATA.reference.forEach(function (section, i) {
-      html += '<section class="section reference-section" style="--card-accent:' + ACCENTS[i % ACCENTS.length] +
+      html += '<section class="section reference-section ref-anchor" id="ref-sec-' + i + '" style="--card-accent:' + ACCENTS[i % ACCENTS.length] +
         '"><h2>' + terms(section.title) + '</h2><div class="card">';
       section.groups.forEach(function (g) {
         if (g.title) html += '<h3 class="reference-group">' + terms(g.title) + '</h3>';
@@ -2798,13 +2877,14 @@
       html += '</div></section>';
     });
     if (DATA.glossary.length) {
-      html += '<section class="section"><h2>Glossary</h2><div class="card"><dl class="glossary">' +
-        DATA.glossary.map(function (g) {
-          return '<div><dt>' + esc(g.term) + '</dt><dd>' + terms(g.def) + '</dd></div>';
-        }).join('') + '</dl></div></section>';
+      html += '<section class="section ref-anchor" id="ref-glossary"><h2>Glossary</h2><div class="card">' +
+        '<label for="glossary-search"><strong>Search the glossary</strong></label>' +
+        '<input type="search" id="glossary-search" class="glossary-search" value="' +
+        esc(refQuery) + '" placeholder="Try pH, stroke volume, or tourniquet" autocomplete="off">' +
+        '<div id="glossary-list">' + glossaryList() + '</div></div></section>';
     }
     if (DATA.sources.length) {
-      html += '<section class="section"><h2>Sources</h2><div class="card"><ul class="reference-items">' +
+      html += '<section class="section ref-anchor" id="ref-sources"><h2>Sources</h2><div class="card"><ul class="reference-items">' +
         DATA.sources.map(function (s) {
           return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + '</a></li>';
         }).join('') + '</ul></div></section>';
@@ -2978,18 +3058,14 @@
   function celebrate() {
     if (reducedMotion()) return;
     var fx = ITEM_BY_ID[save.equipped.effect] || ITEM_BY_ID[DEFAULT_EQUIPPED.effect];
+    /* Round 8 F10: the celebration is light, like the effect names say:
+       an edge glow in the equipped effect's two colours washes the
+       screen rim and fades. No falling particles. */
     var layer = document.createElement('div');
-    layer.className = 'celebration'; layer.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < 34; i++) {
-      var p = document.createElement('span');
-      p.className = 'particle fx-' + fx.art;
-      p.style.background = i % 2 ? fx.c2 : fx.c1;
-      p.style.left = (8 + Math.random() * 84) + 'vw';
-      p.style.animationDelay = (Math.random() * .18) + 's';
-      p.style.setProperty('--drift', (Math.random() * 140 - 70) + 'px');
-      p.style.setProperty('--spin', (Math.random() * 540 - 270) + 'deg');
-      layer.appendChild(p);
-    }
+    layer.className = 'celebration celebration-glow fx-' + fx.art;
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.setProperty('--fx-c1', fx.c1);
+    layer.style.setProperty('--fx-c2', fx.c2);
     document.body.appendChild(layer);
     setTimeout(function () { layer.remove(); }, 1600);
   }
@@ -3004,6 +3080,16 @@
       : screen === 'results' ? renderResults() : renderHome();
     renderHeader();
     wireCards();
+    wireReference();
+    if (restorePlace) {
+      restorePlace = false;
+      document.querySelectorAll('.flashcard-face').forEach(function (face) {
+        var key = face.classList.contains('flashcard-front') ? 'front' : 'back';
+        if (faceScroll[key]) face.scrollTop = faceScroll[key];
+      });
+      var strip2 = document.querySelector('.slot-tabs');
+      if (strip2) strip2.scrollLeft = slotScroll;
+    }
     var rm = document.getElementById('reduced-motion');
     if (rm) rm.addEventListener('change', function () {
       save.reducedMotion = rm.checked; persist(); applyTheme();
@@ -3020,8 +3106,19 @@
   var scrollByScreen = {};
   function go(next) {
     scrollByScreen[screen] = root.scrollY || 0;
+    /* Round 8 F1: capture inner scroll that window scroll never sees:
+       card faces and the shop slot strip. */
+    document.querySelectorAll('.flashcard-face').forEach(function (face) {
+      faceScroll[face.classList.contains('flashcard-front') ? 'front' : 'back'] = face.scrollTop || 0;
+    });
+    var strip = document.querySelector('.slot-tabs');
+    if (strip) slotScroll = strip.scrollLeft || 0;
     if (next === 'home' && quiz && !quiz.finished) next = 'quiz';
-    screen = next; render();
+    /* Round 8 F2: a finished round's results stay reachable from the
+       Practice tab. renderResults() only reads lastRound, so returning
+       here can never re-run the finish path or pay rewards twice. */
+    else if (next === 'home' && quiz && quiz.finished && lastRound) next = 'results';
+    screen = next; restorePlace = true; render();
     root.scrollTo(0, scrollByScreen[screen] || 0);
   }
 
@@ -3194,8 +3291,21 @@
     if (shopArt) shopArt.innerHTML =
       characterSVG(save.equipped, { uid: 'shop', appearance: save.appearance });
   });
+  /* Round 8 F1: keep the others-disclosure's open state in step with
+     the reader, keyed by question id, so tab detours restore it. The
+     toggle event does not bubble, so listen in the capture phase. */
+  document.addEventListener('toggle', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('others') && t.dataset.others)
+      othersOpen[t.dataset.others] = !!t.open;
+  }, true);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeTerm(); return; }
+    /* Round 8 F3: while the definition panel is open, arrow keys must
+       not move the deck behind it. */
+    var termPanel = document.getElementById('term-panel');
+    if (termPanel && !termPanel.hidden &&
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
     if (screen !== 'cards') return;
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'INPUT') return;

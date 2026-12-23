@@ -443,7 +443,7 @@ const idx = C.buildTermIndex(glossary), m = C.termMatcher(idx);
          return v[0] >= 0 && v[1] >= 0 && v[0] + v[2] <= 320.1 && v[1] + v[3] <= 480.1; })),
      'every preview crop stays inside the drawing');
   const swSrc = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
-  ok(swSrc.includes('healthcare-core-quiz-v6'), 'service worker cache bumped for realistic pictures');
+  ok(swSrc.includes('healthcare-core-quiz-v7'), 'service worker cache bumped for Round 8 place-keeping');
 }
 
 /* ---- diagrams: blank before answering, labelled after ---- */

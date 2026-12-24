@@ -13,16 +13,16 @@
   --mint:#9fe8c9;--coral:#ff9eb5;--amber:#ffc4a3;--sky:#a9b8ff;
   --good:#9fe8c9;--good-bg:#173a2e;--bad:#ffc2cd;--bad-bg:#47202f;
   --shadow:0 14px 34px rgba(10,3,18,.5);--focus:#ffc4a3;
-  --card-grad:linear-gradient(155deg,#331d4a 0%,#2a173d 58%,#301b45 100%);
+  --card-grad:linear-gradient(155deg,#30203f 0%,#251632 72%,#2a1838 100%);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);
   background:
-    radial-gradient(760px 430px at 92% -90px,rgba(255,196,163,.20),transparent 65%),
-    radial-gradient(640px 470px at -130px 260px,rgba(142,63,102,.28),transparent 65%),
-    radial-gradient(560px 380px at 108% 740px,rgba(169,184,255,.14),transparent 65%),
-    repeating-linear-gradient(180deg,transparent 0 31px,rgba(255,158,181,.045) 31px 32px),
+    radial-gradient(620px 430px at 92% -90px,rgba(255,196,163,.14),transparent 65%),
+    radial-gradient(640px 470px at -130px 260px,rgba(142,63,102,.18),transparent 65%),
+    radial-gradient(560px 380px at 108% 740px,rgba(169,184,255,.08),transparent 65%),
+    repeating-linear-gradient(180deg,transparent 0 31px,rgba(255,158,181,.025) 31px 32px),
     linear-gradient(180deg,#281638 0%,var(--bg) 340px,#1a0d28 100%);
   background-color:var(--bg);
   font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Segoe UI",system-ui,sans-serif;
@@ -65,7 +65,7 @@ button:disabled{cursor:not-allowed}
 .sound-toggle:hover{border-color:var(--accent)}
 .sound-toggle[aria-pressed="false"]{color:var(--muted)}
 .level-track{height:5px;background:rgba(197,163,220,.18)}
-.level-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--mint) 55%,var(--amber));transition:width .55s ease}
+.level-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--mint) 55%,var(--amber));transition:width .28s cubic-bezier(.2,.75,.25,1)}
 .tab-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:6px;
   padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(24,11,36,.95);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,158,181,.26)}
@@ -80,13 +80,15 @@ button:disabled{cursor:not-allowed}
 .app{max-width:1060px;margin:0 auto;padding:22px 16px 28px;outline:none}
 .site-footer{max-width:1060px;margin:0 auto;padding:0 16px 38px}
 .site-footer p{color:var(--muted);font-size:.87rem;border-top:1px solid rgba(197,163,220,.26);padding-top:15px}
-.card{background:var(--card-grad);border:1px solid rgba(197,163,220,.28);border-radius:21px;padding:20px;box-shadow:var(--shadow)}
+.card{background:var(--card-grad);border:1px solid rgba(216,195,222,.23);border-radius:18px;padding:20px;box-shadow:0 8px 22px rgba(10,3,18,.28),inset 0 1px 0 rgba(255,255,255,.035)}
 .section{margin-top:32px}
 .section>h2{display:flex;align-items:center;gap:10px}
 .section>h2::before{content:"";width:23px;height:5px;flex:none;border-radius:999px;
   background:linear-gradient(90deg,var(--accent),var(--accent-2))}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:11px 20px;
-  border-radius:14px;border:2px solid var(--accent);font-weight:830;text-align:center}
+  border-radius:14px;border:2px solid var(--accent);font-weight:830;text-align:center;
+  transition:filter .09s cubic-bezier(.2,.75,.25,1),border-color .12s cubic-bezier(.2,.75,.25,1)}
+.btn:active{filter:brightness(1.1)}
 .btn-primary{background:var(--accent);color:var(--accent-ink)}
 .btn-primary:hover{filter:brightness(1.08)}
 .btn-ghost{background:rgba(55,33,78,.78);color:var(--ink);border-color:var(--line)}
@@ -97,26 +99,30 @@ button:disabled{cursor:not-allowed}
 .button-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .bar{height:11px;border-radius:999px;background:rgba(197,163,220,.2);overflow:hidden;display:block}
 .bar>span{display:block;height:100%;border-radius:999px;
-  background:linear-gradient(90deg,var(--accent),var(--mint) 60%,var(--amber));transition:width .5s ease}
+  background:linear-gradient(90deg,var(--accent),var(--mint) 60%,var(--amber));transition:width .28s cubic-bezier(.2,.75,.25,1)}
 .small-bar{height:7px;margin-top:9px}
 
 /* hero */
 .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:center}
-.hero-art,.shop-art{border-radius:24px;overflow:hidden;border:1px solid rgba(255,196,163,.4);box-shadow:var(--shadow);line-height:0}
+.hero-art,.shop-art{position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(255,196,163,.4);box-shadow:0 18px 40px rgba(10,3,18,.48);line-height:0}
+.hero-art::after,.shop-art::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 18% 0%,rgba(255,196,163,.14),transparent 55%),radial-gradient(120% 100% at 100% 100%,rgba(169,184,255,.08),transparent 55%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .hero-art svg,.shop-art svg{width:100%;height:auto;display:block}
 .level-card{background:linear-gradient(155deg,#3d2340 0%,#2a173d 58%,#38203c 100%);
-  border:1px solid rgba(255,196,163,.42);border-top:5px solid #ffc4a3;border-radius:18px;padding:16px;margin-top:18px}
+  border:1px solid rgba(255,196,163,.42);border-top:2px solid #ffc4a3;border-radius:18px;padding:16px;margin-top:18px}
 .level-card .bar{margin:10px 0}.level-card p{margin:0}
 
 /* modes and modules */
 .mode-grid,.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
 .mode-card,.module-card{--card-accent:var(--accent);position:relative;text-align:left;color:var(--ink);
   background:var(--card-grad);border:1px solid rgba(197,163,220,.3);border-radius:19px;
-  padding:18px 18px 16px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:5px;min-height:128px;
-  transition:transform .16s ease,border-color .16s ease}
-.mode-card::before,.module-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;
+  padding:18px 18px 16px 22px;background:linear-gradient(155deg,#37214e,#2d1b41);
+  box-shadow:0 3px 8px rgba(10,3,18,.22);display:flex;flex-direction:column;gap:5px;min-height:128px;
+  transition:transform .12s cubic-bezier(.2,.75,.25,1),border-color .12s cubic-bezier(.2,.75,.25,1)}
+.mode-card::before,.module-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;
   border-radius:999px;background:var(--card-accent)}
-.mode-card:hover:not(:disabled),.module-card:hover:not(:disabled){transform:translateY(-3px);border-color:var(--card-accent)}
+.mode-card:hover:not(:disabled),.module-card:hover:not(:disabled){transform:translateY(-1px);border-color:var(--card-accent)}
 .mode-card:disabled,.module-card:disabled{opacity:.5}
 .mode-title,.module-title{font-size:1.13rem;font-weight:860;line-height:1.22}
 .mode-desc{color:var(--muted);font-size:.92rem}
@@ -243,9 +249,11 @@ textarea{width:100%;margin:7px 0 4px;padding:12px;border-radius:13px;border:1.5p
 /* Round 8 F10: the celebration is an edge glow in the equipped effect's
    colours (a key light washing the rim of the screen), not falling
    particles. It fades out on its own and never blocks a tap. */
-.celebration-glow{opacity:0;animation:edgeGlow 1.5s ease-out forwards;
-  box-shadow:inset 0 0 0 3px var(--fx-c1,#ff9eb5),inset 0 0 90px 20px var(--fx-c2,#a9b8ff)}
-@keyframes edgeGlow{0%{opacity:0}14%{opacity:.9}100%{opacity:0}}
+.celebration-glow{opacity:0;animation:edgeGlow .6s cubic-bezier(.2,.75,.25,1) forwards;
+  box-shadow:inset 0 0 0 2px var(--fx-c1,#ff9eb5),inset 0 0 42px 4px var(--fx-c2,#a9b8ff)}
+@keyframes edgeGlow{0%{opacity:0}18%{opacity:.38}100%{opacity:0}}
+.celebration-glow.celebration-strong{animation:edgeGlowStrong .9s cubic-bezier(.2,.75,.25,1) forwards}
+@keyframes edgeGlowStrong{0%{opacity:0}18%{opacity:.55}100%{opacity:0}}
 
 @media (max-width:720px){
   h1{font-size:1.72rem}
@@ -289,7 +297,7 @@ body.reduced-motion .celebration{display:none}
 .fc-mark-learning{background:#46301e;color:#ffe0c7;border:1px solid #c98a5a}
 .fc-bar{margin-bottom:16px}
 .flashcard{perspective:1200px;cursor:pointer;border-radius:24px;max-width:680px;margin:0 auto}
-.flashcard-inner{position:relative;min-height:340px;transform-style:preserve-3d;transition:transform .5s ease}
+.flashcard-inner{position:relative;min-height:340px;transform-style:preserve-3d;transition:transform .28s cubic-bezier(.45,0,.2,1)}
 .flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
 .flashcard-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
   justify-content:center;text-align:center;gap:14px;padding:34px 30px;border-radius:24px;
@@ -301,7 +309,8 @@ body.reduced-motion .celebration{display:none}
   linear-gradient(160deg,#3d214f,#2a173d 65%)}
 .flashcard-front::before,.flashcard-back::before{content:"";position:absolute;top:0;left:50%;
   transform:translateX(-50%);width:92px;height:22px;border-radius:0 0 12px 12px;
-  background:linear-gradient(180deg,#d8cfe0,#a88bb0);opacity:.9}
+  background:linear-gradient(180deg,#e4dce7,#a88bb0 55%,#70617e);opacity:.95;
+  box-shadow:0 1px 2px rgba(10,3,18,.4),inset 0 1px 0 rgba(255,255,255,.5)}
 .flashcard-back{transform:rotateY(180deg);border-color:rgba(159,232,201,.5);background:
   radial-gradient(420px 220px at 50% -60px,rgba(159,232,201,.18),transparent 70%),
   linear-gradient(160deg,#33204a,#241332 65%)}
@@ -339,8 +348,8 @@ body.reduced-motion .flashcard-inner{transition:none}
 
 /* diagrams: blank before answering, labelled after; reference gallery */
 .quiz-visual{margin:16px auto 4px;width:100%;max-width:560px;text-align:left}
-.quiz-visual-art{border-radius:18px;overflow:hidden;line-height:0;background:#1c0f26;
-  border:1.5px solid rgba(255,158,181,.42);box-shadow:var(--shadow)}
+.quiz-visual-art{border-radius:18px;overflow:hidden;line-height:0;background:#1c1029;
+  border:1.5px solid rgba(255,158,181,.42);box-shadow:inset 0 2px 8px rgba(10,3,18,.25),0 6px 16px rgba(10,3,18,.3)}
 .quiz-visual.labelled .quiz-visual-art{border-color:rgba(159,232,201,.55)}
 .quiz-visual-art svg{width:100%;height:auto;display:block}
 .quiz-visual figcaption{margin-top:9px;color:var(--muted);font-size:.9rem;line-height:1.5}
@@ -400,3 +409,27 @@ body.reduced-motion .flashcard-inner{transition:none}
    sections land clear of the sticky header. */
 .ref-index .chip{text-decoration:none}
 .ref-anchor{scroll-margin-top:calc(var(--header-height,76px) + 12px)}
+
+/* Round 10 sample (staging only): Astra's motion layer. Every hook is
+   presentation-only and is applied by app.js solely on explicit actions
+   (tab navigation, new question, a recorded answer, a flip, an equip),
+   never on render or on restored state. The global reduced-motion
+   blocks above squash all of these to immediate final states, for both
+   the OS preference and the in-app toggle. */
+@keyframes r10ScreenIn{from{opacity:.94;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes r10FadeIn{from{opacity:.94}to{opacity:1}}
+@keyframes r10DrawIn{from{opacity:.88}to{opacity:1}}
+@keyframes r10PanelIn{from{opacity:.96}to{opacity:1}}
+@keyframes r10ScrimIn{from{opacity:.8}to{opacity:1}}
+@keyframes r10ToastIn{from{opacity:.9}to{opacity:1}}
+@keyframes r10TeachGood{from{box-shadow:inset 0 0 0 2px rgba(159,232,201,.24)}to{box-shadow:inset 0 0 0 0 rgba(159,232,201,0)}}
+@keyframes r10TeachBad{from{box-shadow:inset 0 0 0 2px rgba(255,194,205,.14)}to{box-shadow:inset 0 0 0 0 rgba(255,194,205,0)}}
+.app.screen-in{animation:r10ScreenIn .18s cubic-bezier(.2,.75,.25,1)}
+.app.question-in{animation:r10ScreenIn .14s cubic-bezier(.2,.75,.25,1)}
+.teaching.good.fresh{animation:r10TeachGood .22s cubic-bezier(.2,.75,.25,1)}
+.teaching.bad.fresh{animation:r10TeachBad .22s cubic-bezier(.2,.75,.25,1)}
+.quiz-visual.draw-in .quiz-visual-art{animation:r10DrawIn .2s cubic-bezier(.2,.75,.25,1)}
+.term-panel{animation:r10PanelIn .16s cubic-bezier(.2,.75,.25,1)}
+.term-scrim{animation:r10ScrimIn .12s cubic-bezier(.2,.75,.25,1)}
+.toast:not([hidden]){animation:r10ToastIn .14s cubic-bezier(.2,.75,.25,1)}
+.preview-in{animation:r10FadeIn .15s cubic-bezier(.2,.75,.25,1)}

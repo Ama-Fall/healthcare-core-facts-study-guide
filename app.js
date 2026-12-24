@@ -1758,7 +1758,7 @@
     var s = bgSVG(it('background'), u) + effectSVG(it('effect'), u) +
       '<defs><linearGradient id="sh' + u + '" x1="0" y1="0" x2="1" y2="0">' +
       '<stop offset="0" stop-color="#000" stop-opacity=".38"/>' +
-      '<stop offset=".2" stop-color="#fff" stop-opacity=".22"/>' +
+      '<stop offset=".2" stop-color="#ffe9d6" stop-opacity=".24"/>' +
       '<stop offset=".38" stop-color="#fff" stop-opacity=".06"/>' +
       '<stop offset=".52" stop-color="#000" stop-opacity="0"/>' +
       '<stop offset=".82" stop-color="#000" stop-opacity=".16"/>' +
@@ -2211,8 +2211,17 @@
     fig += scaleX(part, geo.torso);
     /* Height: one uniform scale about the soles, so a shorter nurse is
        the same nurse smaller, never a squashed one, feet on the floor. */
+    s += '<ellipse cx="160" cy="459" rx="98" ry="8" fill="#000" opacity=".32"/>';
     s += geo.height === 1 ? fig
       : '<g transform="translate(160 456) scale(' + num(geo.height) + ') translate(-160 -456)">' + fig + '</g>';
+    s += '<defs><radialGradient id="key' + u + '" cx=".22" cy=".08" r=".85">' +
+      '<stop offset="0" stop-color="#ffc4a3" stop-opacity=".13"/>' +
+      '<stop offset=".55" stop-color="#ffc4a3" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="fill' + u + '" cx=".95" cy=".3" r=".8">' +
+      '<stop offset="0" stop-color="#a9b8ff" stop-opacity=".07"/>' +
+      '<stop offset=".6" stop-color="#a9b8ff" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="320" height="480" fill="url(#key' + u + ')"/>' +
+      '<rect width="320" height="480" fill="url(#fill' + u + ')"/>';
     return '<svg viewBox="' + (opts.viewBox || '0 0 320 480') + '" role="img" aria-label="' +
       escapeHtml(opts.label || 'Your nurse in scrubs') + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
   }
@@ -2518,6 +2527,7 @@
     };
     screen = 'quiz';
     render();
+    pulseClass(app, 'question-in');
     root.scrollTo(0, 0);
     var qEl = document.querySelector('.question');
     if (qEl) { qEl.setAttribute('tabindex', '-1'); qEl.focus({ preventScroll: true }); }
@@ -2650,16 +2660,20 @@
     quiz.coinsEarned += quiz.result.coins;
     quiz.earned = quiz.earned.concat(quiz.result.earned);
     persist(); render();
+    var teaching = document.querySelector('.teaching');
+    if (teaching) teaching.classList.add('fresh');
+    var labelled = document.querySelector('.quiz-visual.labelled');
+    if (labelled) labelled.classList.add('draw-in');
     var verdict = document.querySelector('.teaching .verdict');
     if (verdict) verdict.focus({ preventScroll: true });
     playSound(answerSound(correct, quiz.result));
-    if (correct) celebrate();
+    if (correct) celebrate(!!(quiz.result && quiz.result.levelUp));
   }
   function nextQuestion() {
     if (quiz.index + 1 < quiz.items.length) {
       quiz.index++; quiz.answered = false; quiz.chosen = -1; quiz.result = null;
       quiz.removed = []; quiz.crossed = []; quiz.eliminationUsed = false; quiz.message = '';
-      render(); root.scrollTo(0, 0); return;
+      render(); pulseClass(app, 'question-in'); root.scrollTo(0, 0); return;
     }
     if (!quiz.finished) {
       quiz.finished = true;
@@ -3055,14 +3069,18 @@
     return html;
   }
 
-  function celebrate() {
+  function pulseClass(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  }
+  function celebrate(strong) {
     if (reducedMotion()) return;
     var fx = ITEM_BY_ID[save.equipped.effect] || ITEM_BY_ID[DEFAULT_EQUIPPED.effect];
     /* Round 8 F10: the celebration is light, like the effect names say:
        an edge glow in the equipped effect's two colours washes the
        screen rim and fades. No falling particles. */
     var layer = document.createElement('div');
-    layer.className = 'celebration celebration-glow fx-' + fx.art;
+    layer.className = 'celebration celebration-glow fx-' + fx.art + (strong ? ' celebration-strong' : '');
     layer.setAttribute('aria-hidden', 'true');
     layer.style.setProperty('--fx-c1', fx.c1);
     layer.style.setProperty('--fx-c2', fx.c2);
@@ -3118,7 +3136,9 @@
        Practice tab. renderResults() only reads lastRound, so returning
        here can never re-run the finish path or pay rewards twice. */
     else if (next === 'home' && quiz && quiz.finished && lastRound) next = 'results';
+    var changed = next !== screen;
     screen = next; restorePlace = true; render();
+    if (changed) pulseClass(app, 'screen-in');
     root.scrollTo(0, scrollByScreen[screen] || 0);
   }
 
@@ -3174,6 +3194,7 @@
       if (card && screen === 'cards') {
         if (card.dataset.swiped) { delete card.dataset.swiped; return; }
         fc.flipped = !fc.flipped; render();
+        if (fc.flipped) { var bv = document.querySelector('.flashcard-back .quiz-visual'); if (bv) bv.classList.add('draw-in'); }
         var again = document.getElementById('flashcard');
         if (again) again.focus({ preventScroll: true });
       }
@@ -3246,7 +3267,8 @@
       toast(result.ok ? result.item.name + ' bought and worn.' : 'Not enough coins yet.');
       persist(); render(); if (result && result.ok) playSound('purchase');
     }
-    else if (action === 'equip') { toggleEquip(save, id); persist(); render(); }
+    else if (action === 'equip') { toggleEquip(save, id); persist(); render();
+      pulseClass(document.querySelector('.shop-art'), 'preview-in'); }
     else if (action === 'buy-power') {
       result = buyPowerUp(save, id);
       toast(result.ok ? result.item.name + ' added. You have ' + result.count + '.' : 'Not enough coins yet.');
@@ -3313,6 +3335,7 @@
     else if (e.key === 'ArrowLeft') { e.preventDefault(); fcMove(-1); }
     else if ((e.key === ' ' || e.key === 'Enter') && e.target.id === 'flashcard') {
       e.preventDefault(); fc.flipped = !fc.flipped; render();
+        if (fc.flipped) { var bv = document.querySelector('.flashcard-back .quiz-visual'); if (bv) bv.classList.add('draw-in'); }
       var card = document.getElementById('flashcard');
       if (card) card.focus({ preventScroll: true });
     }

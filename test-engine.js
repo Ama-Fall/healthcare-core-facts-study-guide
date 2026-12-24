@@ -189,16 +189,16 @@ const idx = C.buildTermIndex(glossary), m = C.termMatcher(idx);
      every shop item on that nurse must stay byte-exact to the redraw,
      and old saves must still land on exactly this nurse. */
   eq(sha(C.characterSVG(C.DEFAULT_EQUIPPED, { uid: 'test' })),
-     'c60c5971f3c3b265b118a2509df8ec39168aabfc6b3657acc02b1edbf99fec43',
+     'cef394f16bd61246ff79cf6b2ff0d09d0762e2694c74eb5a3d99a6cda6016fd0',
      'default nurse byte-exact to the realistic redraw');
   eq(sha(C.SHOP_ITEMS.map(i => {
        const e = Object.assign({}, C.DEFAULT_EQUIPPED); e[i.slot] = i.id;
        return C.characterSVG(e, { uid: 't' });
      }).join('')),
-     '3c56a26eb344131a2400142cb16f72ed44d43d734b393439a65d3f65d80abbb1',
+     'c722d9b6eaae6b8048525f7be73f78b9cec7799c2bafb19b341da788b1abbc5a',
      'all 76 shop items on the default nurse byte-exact');
   eq(sha(C.characterSVG(C.DEFAULT_EQUIPPED, { uid: 'test', appearance: C.DEFAULT_APPEARANCE })),
-     'c60c5971f3c3b265b118a2509df8ec39168aabfc6b3657acc02b1edbf99fec43',
+     'cef394f16bd61246ff79cf6b2ff0d09d0762e2694c74eb5a3d99a6cda6016fd0',
      'explicit default appearance is the same nurse');
 
   const O = C.APPEARANCE_OPTIONS, SL = C.APPEARANCE_SLIDERS;
@@ -296,7 +296,7 @@ const idx = C.buildTermIndex(glossary), m = C.termMatcher(idx);
   eq(C.sanitizeAppearance({ facialHair: 'off' }).facialHair, 'none', 'facial hair off is none');
   eq(sha(C.characterSVG(C.DEFAULT_EQUIPPED, { uid: 'test', appearance:
        { body: 'masculine', build: 'average', height: 'taller', facialHair: 'on' } })),
-     'c60c5971f3c3b265b118a2509df8ec39168aabfc6b3657acc02b1edbf99fec43',
+     'cef394f16bd61246ff79cf6b2ff0d09d0762e2694c74eb5a3d99a6cda6016fd0',
      'a default pill save is still byte-exact, not just close');
   const pillBackup = C.decodeBackup(codeOf({ version: 1, lifetimeXP: 99, coins: 12,
     appearance: { skin: 'tone-2', hairStyle: 'braids', hairColor: 'auburn',
